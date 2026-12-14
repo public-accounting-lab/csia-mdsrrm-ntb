@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSIA–MDSRRM Interactive Simulator &amp; Audit Dashboard (Provinsi NTB)</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & PALET KORPORAT (DEEP FOREST TEAL & SLATE NAVY)
+       Didesain mandiri 100% offline tanpa ketergantungan CDN agar selalu jalan.
+       ========================================================================== */
+    :root {
+      --teal-dark: #134E4A;
+      --teal-mid: #0F766E;
+      --teal-light: #CCFBF1;
+      --teal-soft: #F0FDFA;
+      --navy-dark: #0F172A;
+      --navy-mid: #1E293B;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748B;
+      --slate-300: #CBD5E1;
+      --slate-200: #E2E8F0;
+      --slate-100: #F1F5F9;
+      --bg-page: #F8FAFC;
+      --white: #FFFFFF;
+
+      --emerald: #059669;
+      --emerald-bg: #D1FAE5;
+      --amber: #D97706;
+      --amber-bg: #FEF3C7;
+      --rose: #E11D48;
+      --rose-bg: #FFE4E6;
+      --indigo: #4338CA;
+      --indigo-bg: #E0E7FF;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+      --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.1), 0 4px 6px -4px rgba(15, 23, 42, 0.05);
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--navy-dark);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       HEADER & NAVIGASI UTAMA
+       ========================================================================== */
+    header.topbar {
+      background: linear-gradient(135deg, var(--navy-dark) 0%, var(--teal-dark) 100%);
+      color: var(--white);
+      padding: 1.25rem 1.5rem;
+      border-bottom: 3px solid #14B8A6;
+      box-shadow: var(--shadow-md);
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .header-flex {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+      color: #5EEAD4;
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+    }
+
+    .brand-title p {
+      font-size: 0.82rem;
+      color: #CCFBF1;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+      font-family: var(--font-sans);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--white);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-ghost-light:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-accent {
+      background: #14B8A6;
+      color: var(--navy-dark);
+      font-weight: 700;
+    }
+
+    .btn-accent:hover {
+      background: #2DD4BF;
+    }
+
+    .btn-primary {
+      background: var(--teal-dark);
+      color: var(--white);
+    }
+
+    .btn-primary:hover {
+      background: var(--teal-mid);
+    }
+
+    .btn-outline {
+      background: var(--white);
+      color: var(--navy-dark);
+      border-color: var(--slate-300);
+    }
+
+    .btn-outline:hover {
+      background: var(--slate-100);
+      border-color: var(--slate-500);
+    }
+
+    .btn-outline.active {
+      background: var(--teal-dark);
+      color: var(--white);
+      border-color: var(--teal-dark);
+    }
+
+    /* Navigation Tabs */
+    .nav-wrapper {
+      background: var(--white);
+      border-bottom: 1px solid var(--slate-200);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0.35rem;
+      overflow-x: auto;
+      padding: 0.55rem 0;
+      scrollbar-width: thin;
+    }
+
+    .tab-btn {
+      padding: 0.65rem 1.05rem;
+      border: none;
+      background: transparent;
+      color: var(--slate-600);
+      font-size: 0.86rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tab-btn:hover {
+      background: var(--slate-100);
+      color: var(--navy-dark);
+    }
+
+    .tab-btn.active {
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      box-shadow: inset 0 0 0 1.5px var(--teal-mid);
+    }
+
+    .tab-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--slate-200);
+      color: var(--slate-700);
+    }
+
+    .tab-btn.active .tab-num {
+      background: var(--teal-dark);
+      color: var(--white);
+    }
+
+    /* ==========================================================================
+       LAYOUT & KOMPONEN KARTU
+       ========================================================================== */
+    main {
+      padding: 1.5rem 0 3rem;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      margin-bottom: 1.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 0.75rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+    }
+
+    .section-header p {
+      font-size: 0.85rem;
+      color: var(--slate-600);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 0.95rem;
+      margin-bottom: 1.4rem;
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.2rem;
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--teal-dark);
+    }
+
+    .kpi-card.amber::before { background: var(--amber); }
+    .kpi-card.rose::before { background: var(--rose); }
+    .kpi-card.emerald::before { background: var(--emerald); }
+    .kpi-card.indigo::before { background: var(--indigo); }
+
+    .kpi-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-500);
+      margin-bottom: 0.35rem;
+    }
+
+    .kpi-value {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--navy-dark);
+      letter-spacing: -0.02em;
+      word-break: break-word;
+    }
+
+    .kpi-sub {
+      margin-top: 0.35rem;
+      font-size: 0.78rem;
+      color: var(--slate-600);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-sm);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--slate-100);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.25rem;
+    }
+
+    .col-7 { grid-column: span 7; }
+    .col-5 { grid-column: span 5; }
+    .col-6 { grid-column: span 6; }
+    .col-8 { grid-column: span 8; }
+    .col-4 { grid-column: span 4; }
+
+    @media (max-width: 1024px) {
+      .col-7, .col-5, .col-6, .col-8, .col-4 {
+        grid-column: span 12;
+      }
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-pass { background: var(--emerald-bg); color: #065F46; }
+    .badge-unknown { background: var(--amber-bg); color: #92400E; }
+    .badge-fail { background: var(--rose-bg); color: #9F1239; }
+    .badge-info { background: var(--indigo-bg); color: #3730A3; }
+    .badge-teal { background: var(--teal-light); color: var(--teal-dark); }
+
+    /* Preset Bar */
+    .preset-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .preset-card {
+      background: var(--white);
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .preset-card:hover {
+      border-color: var(--teal-mid);
+      background: var(--teal-soft);
+    }
+
+    .preset-card.active {
+      border-color: var(--teal-dark);
+      background: var(--teal-soft);
+      box-shadow: 0 0 0 2px rgba(19, 78, 74, 0.15);
+    }
+
+    .preset-card .p-code {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--teal-mid);
+      text-transform: uppercase;
+    }
+
+    .preset-card .p-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+      margin: 2px 0;
+    }
+
+    .preset-card .p-desc {
+      font-size: 0.76rem;
+      color: var(--slate-600);
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--slate-700);
+      margin-bottom: 0.3rem;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--slate-300);
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      color: var(--navy-dark);
+      background: var(--white);
+      transition: border-color 0.15s;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--teal-mid);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .form-group input:disabled {
+      background: var(--slate-100);
+      color: var(--slate-600);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--slate-200);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th {
+      background: var(--navy-dark);
+      color: var(--white);
+      text-align: left;
+      padding: 0.7rem 0.85rem;
+      font-weight: 600;
+      font-size: 0.78rem;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.68rem 0.85rem;
+      border-bottom: 1px solid var(--slate-200);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:nth-child(even) td {
+      background: #F8FAFC;
+    }
+
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    /* Chart Container */
+    .chart-box {
+      width: 100%;
+      height: 310px;
+      position: relative;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ==========================================================================
+       TAB 2: 9 INTEGRITY GATES (CSIGM)
+       ========================================================================== */
+    .gate-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .gate-item {
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 0.9rem;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+      transition: border-color 0.2s;
+    }
+
+    .gate-item.state-PASS { border-left: 4px solid var(--emerald); }
+    .gate-item.state-UNKNOWN { border-left: 4px solid var(--amber); }
+    .gate-item.state-FAIL { border-left: 4px solid var(--rose); }
+
+    .gate-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .gate-code {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--teal-dark);
+      background: var(--teal-soft);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .gate-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--navy-dark);
+      margin-top: 0.3rem;
+    }
+
+    .gate-desc {
+      font-size: 0.76rem;
+      color: var(--slate-600);
+    }
+
+    .tri-toggle {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--slate-100);
+      padding: 3px;
+      border-radius: 8px;
+    }
+
+    .tri-btn {
+      border: none;
+      padding: 0.42rem 0.3rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      background: transparent;
+      color: var(--slate-600);
+      transition: all 0.15s;
+    }
+
+    .tri-btn.active-PASS {
+      background: var(--emerald);
+      color: var(--white);
+    }
+
+    .tri-btn.active-UNKNOWN {
+      background: var(--amber);
+      color: var(--white);
+    }
+
+    .tri-btn.active-FAIL {
+      background: var(--rose);
+      color: var(--white);
+    }
+
+    /* Conservation Equation Banner */
+    .conservation-box {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy-mid));
+      color: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .eq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-top: 0.85rem;
+    }
+
+    .eq-cell {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 0.75rem;
+    }
+
+    .eq-cell small {
+      display: block;
+      font-size: 0.72rem;
+      color: #94A3B8;
+      margin-bottom: 2px;
+    }
+
+    .eq-cell strong {
+      font-size: 1.05rem;
+      font-family: var(--font-mono);
+    }
+
+    /* ==========================================================================
+       TAB 3: GRAPH DEPENDENCY & T0-T5 TIMELINE
+       ========================================================================== */
+    .timeline-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 0.6rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .step-btn {
+      background: var(--white);
+      border: 1.5px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 0.7rem 0.8rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .step-btn:hover {
+      border-color: var(--teal-mid);
+    }
+
+    .step-btn.active {
+      background: var(--teal-dark);
+      color: var(--white);
+      border-color: var(--teal-dark);
+    }
+
+    .step-btn .s-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 800;
+      opacity: 0.85;
+    }
+
+    .step-btn .s-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       TAB 4: M1-M8 ARCHITECTURE CARDS
+       ========================================================================== */
+    .mech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 0.95rem;
+    }
+
+    .mech-card {
+      background: var(--white);
+      border: 1px solid var(--slate-200);
+      border-top: 4px solid var(--teal-dark);
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mech-formula {
+      background: var(--slate-100);
+      border-left: 3px solid var(--teal-mid);
+      padding: 0.5rem 0.7rem;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--navy-dark);
+      margin: 0.6rem 0;
+      overflow-x: auto;
+    }
+
+    /* Toast Notification (menggantikan alert() sesuai aturan keamanan UI) */
+    #toast-box {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--navy-dark);
+      color: var(--white);
+      padding: 0.8rem 1.15rem;
+      border-radius: 10px;
+      border-left: 4px solid #14B8A6;
+      box-shadow: var(--shadow-lg);
+      font-size: 0.84rem;
+      font-weight: 500;
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    #toast-box.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      background: var(--navy-dark);
+      color: #94A3B8;
+      text-align: center;
+      padding: 1.15rem;
+      font-size: 0.78rem;
+      border-top: 1px solid var(--slate-700);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER UTAMA
+       ======================================================================== -->
+  <header class="topbar">
+    <div class="container header-flex">
+      <div class="brand-area">
+        <div class="brand-badge">CSIA</div>
+        <div class="brand-title">
+          <h1>CSIA–MDSRRM Interactive Simulator &amp; Audit Dashboard</h1>
+          <p>Studi Kasus Pengadaan Publik Provinsi Nusa Tenggara Barat (CASE-01 TRAKSI &amp; CASE-02 Laptop NTB)</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-ghost-light" onclick="exportCSV()" title="Unduh ringkasan rekonsiliasi dalam format CSV">
+          <span>&#11015;</span> Ekspor CSV
+        </button>
+        <button class="btn btn-ghost-light" onclick="exportJSON()" title="Unduh seluruh status model & CSIL dalam format JSON">
+          <span>&#123;&#125;</span> Ekspor JSON
+        </button>
+        <button class="btn btn-accent" onclick="resetAllSimulations()" title="Kembalikan seluruh parameter ke kondisi empiris awal NTB">
+          <span>&#8635;</span> Reset Simulasi
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       NAVIGASI TAB
+       ======================================================================== -->
+  <div class="nav-wrapper">
+    <div class="container">
+      <nav class="nav-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="tab-1" onclick="switchTab('tab-1', this)">
+          <span class="tab-num">1</span> Dashboard &amp; Kasus Empiris NTB
+        </button>
+        <button class="tab-btn" data-tab="tab-2" onclick="switchTab('tab-2', this)">
+          <span class="tab-num">2</span> 9 Gerbang Integritas (CSIGM &amp; CSRM)
+        </button>
+        <button class="tab-btn" data-tab="tab-3" onclick="switchTab('tab-3', this)">
+          <span class="tab-num">3</span> Propagasi Ketergantungan (MDSRRM) &amp; T0–T5
+        </button>
+        <button class="tab-btn" data-tab="tab-4" onclick="switchTab('tab-4', this)">
+          <span class="tab-num">4</span> Arsitektur M1–M8 &amp; Validasi QA (20.316)
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- ======================================================================
+         TAB 1: DASHBOARD & STUDI KASUS EMPIRIS NTB
+         ====================================================================== -->
+    <section id="tab-1" class="tab-panel active">
+      <div class="section-header">
+        <div>
+          <h2>Rekonsiliasi Fiskal, Deteksi Duplikasi &amp; Kasus Empiris Provinsi NTB</h2>
+          <p>Pilih preset data aktual NTB atau aktifkan mode input bebas untuk menguji pemisahan pagu, SP2D bruto, potongan pajak, dan nilai netto.</p>
+        </div>
+        <span class="badge badge-teal" id="active-preset-badge">Preset Aktif: Portofolio Gabungan NTB</span>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Realisasi SP2D Bruto Unik</div>
+          <div class="kpi-value mono" id="kpi-bruto">Rp269.550.000</div>
+          <div class="kpi-sub" id="kpi-bruto-sub">2 transaksi unik terverifikasi</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-label">Total Potongan Pajak (PPN + PPh 22)</div>
+          <div class="kpi-value mono" id="kpi-tax">Rp30.354.730</div>
+          <div class="kpi-sub" id="kpi-tax-sub">PPN Rp26.712.162 | PPh 22 Rp3.642.568</div>
+        </div>
+        <div class="kpi-card emerald">
+          <div class="kpi-label">Total Netto Tercatat</div>
+          <div class="kpi-value mono" id="kpi-netto">Rp239.195.270</div>
+          <div class="kpi-sub" id="kpi-residual-sub">Residual Rekonsiliasi: <strong class="mono">Rp0</strong></div>
+        </div>
+        <div class="kpi-card indigo">
+          <div class="kpi-label">Pengakuan Efisiensi Aktif (R)</div>
+          <div class="kpi-value mono" id="kpi-recognized">Rp0</div>
+          <div class="kpi-sub">Status: <span class="badge badge-unknown" id="kpi-rec-status">UNMEASURED</span></div>
+        </div>
+        <div class="kpi-card rose">
+          <div class="kpi-label">Rasio Reduksi Duplikasi (DRR)</div>
+          <div class="kpi-value mono" id="kpi-drr">66,67%</div>
+          <div class="kpi-sub" id="kpi-drr-sub">Reduksi 6 dokumen ke 2 objek unik</div>
+        </div>
+      </div>
+
+      <!-- Preset Selector -->
+      <div class="preset-bar">
+        <button class="preset-card active" id="preset-btn-combined" onclick="loadPreset('combined')">
+          <div class="p-code">Preset 3 • Portofolio NTB</div>
+          <div class="p-name">Gabungan NTB (CASE-01 + CASE-02)</div>
+          <div class="p-desc">Total SP2D Bruto Unik Rp269.550.000 | Pajak Rp30.354.730</div>
+        </button>
+        <button class="preset-card" id="preset-btn-case1" onclick="loadPreset('case1')">
+          <div class="p-code">Preset 1 • CASE-01 (2026)</div>
+          <div class="p-name">Pengadaan TRAKSI — RS Mutiara Sukma</div>
+          <div class="p-desc">Pagu Resume Rp249.790.500 | Bruto Rp249.750.000</div>
+        </button>
+        <button class="preset-card" id="preset-btn-case2" onclick="loadPreset('case2')">
+          <div class="p-code">Preset 2 • CASE-02 (2025)</div>
+          <div class="p-name">Pengadaan Laptop — BKD Provinsi NTB</div>
+          <div class="p-desc">Pagu &amp; Bruto Rp19.800.000 | Netto Rp17.570.270</div>
+        </button>
+        <button class="preset-card" id="preset-btn-custom" onclick="loadPreset('custom')">
+          <div class="p-code">Preset 4 • Mode Simulasi Bebas</div>
+          <div class="p-name">Input Transaksi Pengadaan Baru</div>
+          <div class="p-desc">Ubah seluruh parameter angka &amp; harga pembanding pasar</div>
+        </button>
+      </div>
+
+      <!-- Parameter Inputs -->
+      <div class="card">
+        <div class="card-title">
+          <span>Parameter Dokumen Anggaran, Realisasi SP2D &amp; Pembanding Pasar</span>
+          <span style="font-size:0.78rem; color:var(--slate-500); font-weight:500;">Setiap perubahan langsung menghitung ulang M1–M7</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="in-pagu-resume">Pagu Resume (Rp)</label>
+            <input type="number" id="in-pagu-resume" oninput="onInputChange()" />
+          </div>
+          <div class="form-group">
+            <label for="in-pagu-sp2d">Pagu SP2D (Rp)</label>
+            <input type="number" id="in-pagu-sp2d" oninput="onInputChange()" />
+          </div>
+          <div class="form-group">
+            <label for="in-kontrak">Nilai Kontrak / Pesanan (Rp)</label>
+            <input type="number" id="in-kontrak" oninput="onInputChange()" />
+          </div>
+          <div class="form-group">
+            <label for="in-pekerjaan">Berita Acara Nilai Pekerjaan (Rp)</label>
+            <input type="number" id="in-pekerjaan" oninput="onInputChange()" />
+          </div>
+          <div class="form-group">
+            <label for="in-bruto">Realisasi SP2D Bruto (Rp)</label>
+            <input type="number" id="in-bruto" oninput="onInputChange()" />
+          </div>
+          <div class="form-group">
+            <label for="in-ppn">Potongan PPN (Rp)</label>
+            <input type="number" id="in-ppn" oninput="onInputChange()" />
+          </div>
+          <div class="form-group">
+            <label for="in-pph">Potongan PPh Pasal 22 (Rp)</label>
+            <input type="number" id="in-pph" oninput="onInputChange()" />
+          </div>
+          <div class="form-group">
+            <label for="in-netto">Netto Tercatat di Rekening (Rp)</label>
+            <input type="number" id="in-netto" oninput="onInputChange()" />
+          </div>
+          <div class="form-group">
+            <label for="in-benchmark">Pembanding Pasar Terverifikasi (Rp) <small>(0 = Belum Terukur)</small></label>
+            <input type="number" id="in-benchmark" oninput="onInputChange()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Reconciliation Table & Chart -->
+      <div class="grid-2">
+        <div class="card col-7">
+          <div class="card-title">
+            <span>Tabel Rekonsiliasi &amp; Deteksi Risiko Otomatis (M1–M3 &amp; M7)</span>
+            <span class="badge badge-pass" id="recon-health-badge">REKONSILIASI VALID (RESIDUAL Rp0)</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Komponen Analisis &amp; Mekanisme</th>
+                  <th>Formula Matematis</th>
+                  <th class="text-right">Nilai Terhitung (Rp)</th>
+                  <th class="text-center">Status Audit</th>
+                </tr>
+              </thead>
+              <tbody id="reconciliation-tbody">
+                <!-- Diisi dinamis oleh JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card col-5">
+          <div class="card-title">
+            <span>Visualisasi Struktur Biaya &amp; Distorsi Duplikasi</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="ntbChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 2: SIMULATOR 9 GERBANG INTEGRITAS (CSIGM - M5) & CSRM (M6)
+         ====================================================================== -->
+    <section id="tab-2" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Simulator 9 Gerbang Integritas (CSIGM — M5) &amp; Klasifikasi Pengakuan (CSRM — M6)</h2>
+          <p>Ubah status masing-masing gerbang (PASS / UNKNOWN / FAIL) untuk mengamati aturan <em>Non-Compensatory Gating</em> dan Hukum Konservasi.</p>
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="setAllGates('PASS')">Set Semua PASS</button>
+          <button class="btn btn-outline" onclick="setEmpiricalNTBGates()">Set Kondisi Empiris NTB</button>
+        </div>
+      </div>
+
+      <!-- Conservation Law Banner -->
+      <div class="conservation-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <div>
+            <strong style="font-size:0.95rem; letter-spacing:0.01em;">Hukum Konservasi Saldo Pengakuan CSIA: &nbsp; <span class="mono" style="color:#5EEAD4;">V = R + U + Q</span></strong>
+            <div style="font-size:0.8rem; color:#CBD5E1; margin-top:2px;">
+              Aturan Non-Kompensasi: 1 gerbang FAIL &rarr; QUARANTINED (Q); tanpa FAIL namun ada UNKNOWN &rarr; UNMEASURED (U); seluruh 9 gerbang PASS &amp; V &gt; 0 &rarr; RECOGNIZED (R).
+            </div>
+          </div>
+          <span class="badge badge-pass" id="conservation-check-badge">KONSERVASI TERPENUHI: RESIDUAL = Rp0</span>
+        </div>
+
+        <div class="eq-grid">
+          <div class="eq-cell">
+            <small>Selisih Nominal (N)</small>
+            <strong id="eq-N">Rp40.500</strong>
+          </div>
+          <div class="eq-cell">
+            <small>Kandidat Nilai Ekonomi (V)</small>
+            <strong id="eq-V">Rp0</strong>
+          </div>
+          <div class="eq-cell" style="border-color:#10B981;">
+            <small style="color:#6EE7B7;">Recognized / Diakui (R)</small>
+            <strong id="eq-R" style="color:#6EE7B7;">Rp0</strong>
+          </div>
+          <div class="eq-cell" style="border-color:#F59E0B;">
+            <small style="color:#FCD34D;">Unmeasured / Tertunda (U)</small>
+            <strong id="eq-U" style="color:#FCD34D;">Rp0</strong>
+          </div>
+          <div class="eq-cell" style="border-color:#F43F5E;">
+            <small style="color:#FDA4AF;">Quarantined / Ditolak (Q)</small>
+            <strong id="eq-Q" style="color:#FDA4AF;">Rp0</strong>
+          </div>
+          <div class="eq-cell">
+            <small>Keputusan Klasifikasi CSRM</small>
+            <strong id="eq-decision" style="color:#5EEAD4;">UNMEASURED</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9 Gates Grid -->
+      <div class="gate-list" id="gates-container">
+        <!-- Diisi dinamis oleh JS -->
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 3: SIMULATOR PROPAGASI KETERGANTUNGAN MONETER (MDSRRM - M7) & T0-T5
+         ====================================================================== -->
+    <section id="tab-3" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Simulator Propagasi Ketergantungan Moneter (MDSRRM — M7) &amp; Dinamika T0–T5</h2>
+          <p>Uji isolasi eksposur unik, eliminasi penghitungan ganda lintas dokumen, serta dekomposisi <em>Monetary Value Effect</em> (MVE) dan <em>Recognition State Effect</em> (RSE).</p>
+        </div>
+      </div>
+
+      <!-- Timeline T0-T5 Selector -->
+      <div class="card">
+        <div class="card-title">
+          <span>Simulasi Dinamika Siklus Hidup Klaim Penghematan (Tahap T0 s.d. T5)</span>
+          <span class="badge badge-info" id="timeline-active-label">Tahap Aktif: T0 — Pengukuran Awal NTB</span>
+        </div>
+        <div class="timeline-steps">
+          <button class="step-btn active" id="step-btn-T0" onclick="applyTimelineStep('T0')">
+            <div class="s-tag">T0 • INISIASI</div>
+            <div class="s-label">Baseline Empiris NTB</div>
+          </button>
+          <button class="step-btn" id="step-btn-T1" onclick="applyTimelineStep('T1')">
+            <div class="s-tag">T1 • VERIFIKASI PASAR</div>
+            <div class="s-label">Pembanding Tervalidasi</div>
+          </button>
+          <button class="step-btn" id="step-btn-T2" onclick="applyTimelineStep('T2')">
+            <div class="s-tag">T2 • EROSI BIAYA</div>
+            <div class="s-label">Biaya Tambahan (&Delta;V &lt; 0)</div>
+          </button>
+          <button class="step-btn" id="step-btn-T3" onclick="applyTimelineStep('T3')">
+            <div class="s-tag">T3 • SENGKETA BUKTI</div>
+            <div class="s-label">Bukti Diperselisihkan (&Delta;V = 0)</div>
+          </button>
+          <button class="step-btn" id="step-btn-T4" onclick="applyTimelineStep('T4')">
+            <div class="s-tag">T4 • BUKTI GAGAL</div>
+            <div class="s-label">Karantina Klaim (&Delta;V = 0)</div>
+          </button>
+          <button class="step-btn" id="step-btn-T5" onclick="applyTimelineStep('T5')">
+            <div class="s-tag">T5 • PEMULIHAN BUKTI</div>
+            <div class="s-label">Rekonsiliasi Ulang (&Delta;V = 0)</div>
+          </button>
+        </div>
+
+        <!-- MDSRRM Metrics -->
+        <div class="kpi-grid" style="margin-bottom:0;">
+          <div class="kpi-card rose">
+            <div class="kpi-label">Gross Dependency Exposure (GDE)</div>
+            <div class="kpi-value mono" id="mdsrrm-gde">Rp808.650.000</div>
+            <div class="kpi-sub">Agregasi naif 6 referensi dokumen (Kontrak+BAST+SP2D)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Unique Dependency Exposure (UDE)</div>
+            <div class="kpi-value mono" id="mdsrrm-ude">Rp269.550.000</div>
+            <div class="kpi-sub">Eksposur unik bebas duplikasi (2 objek SCO)</div>
+          </div>
+          <div class="kpi-card amber">
+            <div class="kpi-label">Duplicate Monetary Exposure (DME)</div>
+            <div class="kpi-value mono" id="mdsrrm-dme">Rp539.100.000</div>
+            <div class="kpi-sub">DME = GDE &minus; UDE (DRR = <span id="mdsrrm-drr">66,67%</span>)</div>
+          </div>
+          <div class="kpi-card emerald">
+            <div class="kpi-label">Dekomposisi Perubahan (&Delta;R)</div>
+            <div class="kpi-value mono" id="mdsrrm-delta-r">Rp0</div>
+            <div class="kpi-sub">MVE: <strong class="mono" id="mdsrrm-mve">Rp0</strong> | RSE: <strong class="mono" id="mdsrrm-rse">Rp0</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dependency Graph SVG & Ledger -->
+      <div class="grid-2">
+        <div class="card col-5">
+          <div class="card-title">
+            <span>Graf Ketergantungan Bukti (Data Provenance NTB)</span>
+          </div>
+          <div style="width:100%; overflow-x:auto;">
+            <svg viewBox="0 0 460 310" style="width:100%; height:auto; background:#F8FAFC; border-radius:10px; border:1px solid #E2E8F0;">
+              <!-- Edges -->
+              <line x1="115" y1="55" x2="245" y2="95" stroke="#94A3B8" stroke-width="2" />
+              <line x1="115" y1="110" x2="245" y2="95" stroke="#94A3B8" stroke-width="2" />
+              <line x1="115" y1="165" x2="245" y2="95" stroke="#0F766E" stroke-width="2.5" />
+
+              <line x1="115" y1="210" x2="245" y2="235" stroke="#94A3B8" stroke-width="2" />
+              <line x1="115" y1="250" x2="245" y2="235" stroke="#94A3B8" stroke-width="2" />
+              <line x1="115" y1="290" x2="245" y2="235" stroke="#0F766E" stroke-width="2.5" />
+
+              <line x1="335" y1="95" x2="405" y2="165" stroke="#134E4A" stroke-width="2.5" />
+              <line x1="335" y1="235" x2="405" y2="165" stroke="#134E4A" stroke-width="2.5" />
+
+              <!-- Document Nodes (Left) -->
+              <rect x="12" y="38" width="105" height="32" rx="6" fill="#E2E8F0" stroke="#64748B" />
+              <text x="64" y="58" text-anchor="middle" font-size="10" font-weight="700" fill="#1E293B">DOC-01 Kontrak</text>
+
+              <rect x="12" y="94" width="105" height="32" rx="6" fill="#E2E8F0" stroke="#64748B" />
+              <text x="64" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#1E293B">DOC-02 BAST</text>
+
+              <rect x="12" y="149" width="105" height="32" rx="6" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.5" />
+              <text x="64" y="169" text-anchor="middle" font-size="10" font-weight="700" fill="#134E4A">DOC-03 SP2D</text>
+
+              <rect x="12" y="195" width="105" height="28" rx="6" fill="#E2E8F0" stroke="#64748B" />
+              <text x="64" y="213" text-anchor="middle" font-size="10" font-weight="700" fill="#1E293B">DOC-04 Kontrak</text>
+
+              <rect x="12" y="235" width="105" height="28" rx="6" fill="#E2E8F0" stroke="#64748B" />
+              <text x="64" y="253" text-anchor="middle" font-size="10" font-weight="700" fill="#1E293B">DOC-05 BAST</text>
+
+              <rect x="12" y="275" width="105" height="28" rx="6" fill="#CCFBF1" stroke="#0F766E" stroke-width="1.5" />
+              <text x="64" y="293" text-anchor="middle" font-size="10" font-weight="700" fill="#134E4A">DOC-06 SP2D</text>
+
+              <!-- Unique SCO Nodes (Center) -->
+              <rect x="210" y="65" width="130" height="60" rx="10" fill="#134E4A" />
+              <text x="275" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">SCO-01 TRAKSI</text>
+              <text x="275" y="106" text-anchor="middle" font-size="10" fill="#5EEAD4">Rp249.750.000</text>
+
+              <rect x="210" y="205" width="130" height="60" rx="10" fill="#134E4A" />
+              <text x="275" y="228" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">SCO-02 LAPTOP</text>
+              <text x="275" y="246" text-anchor="middle" font-size="10" fill="#5EEAD4">Rp19.800.000</text>
+
+              <!-- Portfolio Node (Right) -->
+              <circle cx="412" cy="165" r="38" fill="#0F172A" stroke="#14B8A6" stroke-width="2.5" />
+              <text x="412" y="161" text-anchor="middle" font-size="10" font-weight="700" fill="#FFFFFF">UDE NTB</text>
+              <text x="412" y="176" text-anchor="middle" font-size="9.5" fill="#5EEAD4">Rp269,55 Jt</text>
+            </svg>
+          </div>
+          <p style="font-size:0.76rem; color:var(--slate-600); margin-top:0.6rem;">
+            MDSRRM mengikat 6 dokumen sumber ke dalam 2 <em>Saving Claim Object</em> (SCO) unik sehingga mencegah penggandaan 3&times; (Rp808.650.000 &rarr; Rp269.550.000).
+          </p>
+        </div>
+
+        <div class="card col-7">
+          <div class="card-title">
+            <span>Buku Besar Integritas Penghematan (Cost Saving Integrity Ledger / CSIL)</span>
+            <button class="btn btn-outline" style="padding:0.3rem 0.65rem; font-size:0.75rem;" onclick="clearLedger()">Bersihkan Log</button>
+          </div>
+          <div class="table-wrap" style="max-height: 335px; overflow-y: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tahap / Waktu</th>
+                  <th>Peristiwa &amp; Keterangan</th>
+                  <th class="text-right">V (Ekonomi)</th>
+                  <th class="text-right">R (Diakui)</th>
+                  <th class="text-right">U (Tertunda)</th>
+                  <th class="text-right">Q (Karantina)</th>
+                </tr>
+              </thead>
+              <tbody id="csil-tbody">
+                <!-- Diisi dinamis oleh JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 4: ARSITEKTUR M1-M8 & VALIDASI QA (20.316 PEMERIKSAAN)
+         ====================================================================== -->
+    <section id="tab-4" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Arsitektur Delapan Mekanisme (M1–M8) &amp; Hasil Quality Assurance (20.316 Uji)</h2>
+          <p>Spesifikasi formal kerangka kerja CSIA–MDSRRM beserta rekapitulasi verifikasi komputasional dan efisiensi evaluasi simpul.</p>
+        </div>
+      </div>
+
+      <!-- 8 Mechanisms Cards -->
+      <div class="mech-grid" style="margin-bottom:1.5rem;">
+        <div class="mech-card">
+          <span class="badge badge-teal">M1 • CSFM</span>
+          <h3 style="font-size:0.92rem; margin-top:0.4rem;">Cost Saving Formation Mechanism</h3>
+          <div class="mech-formula">N = B_valid &minus; C_bruto</div>
+          <p style="font-size:0.79rem; color:var(--slate-600);">Membentuk selisih nominal awal antara pagu/acuan valid dengan realisasi SP2D bruto tanpa mencampur potongan pajak.</p>
+        </div>
+        <div class="mech-card">
+          <span class="badge badge-teal">M2 • CSAM</span>
+          <h3 style="font-size:0.92rem; margin-top:0.4rem;">Cost Saving Attribution Mechanism</h3>
+          <div class="mech-formula">N = &Delta;Acuan + &Delta;Kontrak + &Delta;Realisasi</div>
+          <p style="font-size:0.79rem; color:var(--slate-600);">Mendekomposisi selisih nominal secara ortogonal ke dalam tahap perencanaan, kontrak, dan pencairan agar tidak tumpang tindih.</p>
+        </div>
+        <div class="mech-card">
+          <span class="badge badge-teal">M3 • CSTM</span>
+          <h3 style="font-size:0.92rem; margin-top:0.4rem;">Cost Saving Transmission Mechanism</h3>
+          <div class="mech-formula">Residual = Bruto &minus; (PPN + PPh22) &minus; Netto = 0</div>
+          <p style="font-size:0.79rem; color:var(--slate-600);">Menjaga konservasi nilai fiskal dari SP2D bruto menuju potongan pajak negara dan dana netto yang diterima penyedia.</p>
+        </div>
+        <div class="mech-card">
+          <span class="badge badge-teal">M4 • CSPM</span>
+          <h3 style="font-size:0.92rem; margin-top:0.4rem;">Cost Saving Preservation Mechanism</h3>
+          <div class="mech-formula">V_t = max(0, P_pasar &minus; C_bruto &minus; Erosi_t)</div>
+          <p style="font-size:0.79rem; color:var(--slate-600);">Mengukur kandidat nilai ekonomi sejati berdasarkan harga pembanding pasar ekuivalen serta memantau potensi erosi biaya pasca-kontrak.</p>
+        </div>
+        <div class="mech-card">
+          <span class="badge badge-teal">M5 • CSIGM</span>
+          <h3 style="font-size:0.92rem; margin-top:0.4rem;">Cost Saving Integrity Gate Mechanism</h3>
+          <div class="mech-formula">Gate_status &isin; {PASS, UNKNOWN, FAIL}^9</div>
+          <p style="font-size:0.79rem; color:var(--slate-600);">Mengevaluasi 9 gerbang integritas dengan aturan non-kompensasi: kegagalan pada satu gerbang tidak dapat ditutupi oleh gerbang lainnya.</p>
+        </div>
+        <div class="mech-card">
+          <span class="badge badge-teal">M6 • CSRM</span>
+          <h3 style="font-size:0.92rem; margin-top:0.4rem;">Cost Saving Recognition Mechanism</h3>
+          <div class="mech-formula">V_t = R_t + U_t + Q_t</div>
+          <p style="font-size:0.79rem; color:var(--slate-600);">Mengklasifikasikan saldo ekonomi ke status Diakui (R), Tertunda/Belum Terukur (U), atau Karantina (Q) dengan konservasi mutlak.</p>
+        </div>
+        <div class="mech-card">
+          <span class="badge badge-teal">M7 • MDSRRM</span>
+          <h3 style="font-size:0.92rem; margin-top:0.4rem;">Monetary Dependency Reconciliation</h3>
+          <div class="mech-formula">DRR = 1 &minus; (UDE / GDE) = 66,67%</div>
+          <p style="font-size:0.79rem; color:var(--slate-600);">Mengeliminasi duplikasi lintas dokumen pada objek transaksi yang sama dan memisahkan efek nilai (MVE) dari efek status bukti (RSE).</p>
+        </div>
+        <div class="mech-card">
+          <span class="badge badge-teal">M8 • MCFM</span>
+          <h3 style="font-size:0.92rem; margin-top:0.4rem;">Management Control Feedback</h3>
+          <div class="mech-formula">Exception_ID &rarr; Tindakan Korektif Audit</div>
+          <p style="font-size:0.79rem; color:var(--slate-600);">Menerbitkan rekomendasi pengendalian manajemen prioritas ketika ditemukan status UNKNOWN atau FAIL pada gerbang integritas.</p>
+        </div>
+      </div>
+
+      <!-- QA & Node Evaluation Tables -->
+      <div class="grid-2">
+        <div class="card col-7">
+          <div class="card-title">
+            <span>Rekapitulasi Verifikasi Komputasional (Quality Assurance)</span>
+            <span class="badge badge-pass">20.316 / 20.316 LULUS (100%)</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Kode</th>
+                  <th>Kategori Pengujian Formal</th>
+                  <th class="text-right">Jumlah Uji</th>
+                  <th class="text-center">Tingkat Lulus</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono"><strong>QA-01</strong></td>
+                  <td>Kombinasi Gerbang Integritas Biner (2<sup>9</sup>)</td>
+                  <td class="text-right mono">512</td>
+                  <td class="text-center"><span class="badge badge-pass">100% (512/512)</span></td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>QA-02</strong></td>
+                  <td>Kombinasi Gerbang Tiga Status (3<sup>9</sup>)</td>
+                  <td class="text-right mono">19.683</td>
+                  <td class="text-center"><span class="badge badge-pass">100% (19.683/19.683)</span></td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>QA-03</strong></td>
+                  <td>Identitas Aljabar &amp; Hukum Konservasi V = R + U + Q</td>
+                  <td class="text-right mono">20</td>
+                  <td class="text-center"><span class="badge badge-pass">100% (20/20)</span></td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>QA-04</strong></td>
+                  <td>Skenario Ekstrem, Erosi Penuh &amp; Pembatalan Kontrak</td>
+                  <td class="text-right mono">22</td>
+                  <td class="text-center"><span class="badge badge-pass">100% (22/22)</span></td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>QA-05</strong></td>
+                  <td>Kesetaraan Evaluasi Simpul Penuh vs Selektif</td>
+                  <td class="text-right mono">70</td>
+                  <td class="text-center"><span class="badge badge-pass">100% (70/70)</span></td>
+                </tr>
+                <tr>
+                  <td class="mono"><strong>QA-06</strong></td>
+                  <td>Propagasi &amp; Rekonsiliasi Multiklaim (MF-20)</td>
+                  <td class="text-right mono">9</td>
+                  <td class="text-center"><span class="badge badge-pass">100% (9/9)</span></td>
+                </tr>
+                <tr style="font-weight:700; background:#F0FDFA;">
+                  <td class="mono">TOTAL</td>
+                  <td>Seluruh Pemeriksaan Terukur Prototipe CSIA</td>
+                  <td class="text-right mono">20.316</td>
+                  <td class="text-center"><span class="badge badge-pass">100% (20.316/20.316)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card col-5">
+          <div class="card-title">
+            <span>Efisiensi Evaluasi Simpul (Full vs Selektif)</span>
+            <span class="badge badge-teal">Reduksi 64,0%</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Skenario Perubahan Input</th>
+                  <th class="text-right">Penuh</th>
+                  <th class="text-right">Selektif</th>
+                  <th class="text-right">Efisiensi</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>S1: Perubahan Acuan Pagu</td>
+                  <td class="text-right mono">10</td>
+                  <td class="text-right mono">4</td>
+                  <td class="text-right mono">60,0%</td>
+                </tr>
+                <tr>
+                  <td>S2: Perubahan Biaya &amp; PPN</td>
+                  <td class="text-right mono">10</td>
+                  <td class="text-right mono">6</td>
+                  <td class="text-right mono">40,0%</td>
+                </tr>
+                <tr>
+                  <td>S3: Penyesuaian PPh Pasal 22</td>
+                  <td class="text-right mono">10</td>
+                  <td class="text-right mono">4</td>
+                  <td class="text-right mono">60,0%</td>
+                </tr>
+                <tr>
+                  <td>S4: Pencairan SP2D Netto</td>
+                  <td class="text-right mono">10</td>
+                  <td class="text-right mono">3</td>
+                  <td class="text-right mono">70,0%</td>
+                </tr>
+                <tr>
+                  <td>S5: Pemeriksaan Input Tetap</td>
+                  <td class="text-right mono">10</td>
+                  <td class="text-right mono">1</td>
+                  <td class="text-right mono">90,0%</td>
+                </tr>
+                <tr style="font-weight:700; background:#F0FDFA;">
+                  <td>Total 5 Skenario Uji</td>
+                  <td class="text-right mono">50</td>
+                  <td class="text-right mono">18</td>
+                  <td class="text-right mono">64,0%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:0.76rem; color:var(--slate-600); margin-top:0.65rem;">
+            Evaluasi inkremental hanya menghitung ulang simpul turunan yang terdampak langsung sambil mempertahankan keluaran yang identik 100% dengan evaluasi penuh.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast-box" role="status" aria-live="polite"></div>
+
+  <footer>
+    CSIA–MDSRRM Interactive Simulator &amp; Audit Dashboard &bull; Kerangka Kerja Akuntansi Integritas Penghematan Biaya (Studi Kasus Pengadaan Provinsi NTB)
+  </footer>
+
+  <!-- ==========================================================================
+       LOGIKA KOMPUTASI REAL-TIME CSIA–MDSRRM (100% MANDIRI & TERVERIFIKASI)
+       ========================================================================== -->
+  <script>
+    // 1. DATA PRESET EMPIRIS PROVINSI NTB (TANPA KASUS BONTANG)
+    const PRESETS = {
+      combined: {
+        label: 'Portofolio Gabungan NTB (CASE-01 + CASE-02 Unik)',
+        uniqueObjects: 2,
+        docStagesPerObject: 3,
+        paguResume: 269590500,
+        paguSp2d: 269550000,
+        kontrak: 269550000,
+        pekerjaan: 269550000,
+        bruto: 269550000,
+        ppn: 26712162,
+        pph: 3642568,
+        netto: 239195270,
+        benchmark: 0
+      },
+      case1: {
+        label: 'CASE-01: Pengadaan TRAKSI — RS Mutiara Sukma (2026)',
+        uniqueObjects: 1,
+        docStagesPerObject: 3,
+        paguResume: 249790500,
+        paguSp2d: 249750000,
+        kontrak: 249750000,
+        pekerjaan: 249750000,
+        bruto: 249750000,
+        ppn: 24750000,
+        pph: 3375000,
+        netto: 221625000,
+        benchmark: 0
+      },
+      case2: {
+        label: 'CASE-02: Pengadaan Laptop — BKD Provinsi NTB (2025)',
+        uniqueObjects: 1,
+        docStagesPerObject: 3,
+        paguResume: 19800000,
+        paguSp2d: 19800000,
+        kontrak: 19800000,
+        pekerjaan: 19800000,
+        bruto: 19800000,
+        ppn: 1962162,
+        pph: 267568,
+        netto: 17570270,
+        benchmark: 0
+      },
+      custom: {
+        label: 'Mode Input Transaksi Pengadaan Baru (Simulasi Mandiri)',
+        uniqueObjects: 1,
+        docStagesPerObject: 3,
+        paguResume: 150000000,
+        paguSp2d: 148000000,
+        kontrak: 142000000,
+        pekerjaan: 142000000,
+        bruto: 142000000,
+        ppn: 14072072,
+        pph: 1918919,
+        netto: 126009009,
+        benchmark: 147500000
+      }
+    };
+
+    // 2. DEFINISI 9 GERBANG INTEGRITAS (CSIGM - M5)
+    const GATES_META = [
+      { id: 'G1', title: 'Validitas Dasar Pembanding Pasar', desc: 'Harga acuan pasar/counterfactual ekuivalen tersedia dan terverifikasi.' },
+      { id: 'G2', title: 'Ekuivalensi Spesifikasi & Mutu', desc: 'Spesifikasi teknis barang/jasa setara dengan pembanding tanpa penurunan kualitas.' },
+      { id: 'G3', title: 'Kesetaraan Lingkup Pekerjaan', desc: 'Volume, garansi, layanan purna jual, dan ruang lingkup pekerjaan identik.' },
+      { id: 'G4', title: 'Kelengkapan Dokumen Kontrak / SPK', desc: 'Surat pesanan atau kontrak pengadaan sah dan terdokumentasi lengkap.' },
+      { id: 'G5', title: 'Berita Acara Serah Terima (BAST)', desc: 'Nilai pekerjaan telah diserahterimakan dan diverifikasi pejabat penerima.' },
+      { id: 'G6', title: 'Verifikasi Pencairan SP2D Bruto', desc: 'Nilai SP2D bruto sesuai dengan tagihan kontrak dan realisasi kas daerah.' },
+      { id: 'G7', title: 'Akurasi Rekonsiliasi Pajak (Residual Rp0)', desc: 'Potongan PPN dan PPh Pasal 22 terekonsiliasi tepat terhadap bruto dan netto.' },
+      { id: 'G8', title: 'Otorisasi Pejabat Berwenang', desc: 'Pengesahan PPK, PPSPM, dan Kuasa BUD tercatat pada jejak bukti.' },
+      { id: 'G9', title: 'Non-Duplikasi Identitas Objek (SCO ID)', desc: 'Transaksi terikat pada satu ID objek unik tanpa agregasi dokumen berulang.' }
+    ];
+
+    // STATE APLIKASI
+    let appState = {
+      presetKey: 'combined',
+      uniqueObjects: 2,
+      docStagesPerObject: 3,
+      paguResume: 269590500,
+      paguSp2d: 269550000,
+      kontrak: 269550000,
+      pekerjaan: 269550000,
+      bruto: 269550000,
+      ppn: 26712162,
+      pph: 3642568,
+      netto: 239195270,
+      benchmark: 0,
+      gates: {
+        G1: 'UNKNOWN', // Pembanding pasar belum tersedia pada dokumen empiris NTB
+        G2: 'UNKNOWN', // Ekuivalensi mutu belum diuji pasar
+        G3: 'UNKNOWN', // Kesetaraan lingkup belum divalidasi pembanding
+        G4: 'PASS',
+        G5: 'PASS',
+        G6: 'PASS',
+        G7: 'PASS',
+        G8: 'PASS',
+        G9: 'PASS'
+      },
+      timelineStep: 'T0',
+      prevR: 0,
+      prevV: 0,
+      ledger: []
+    };
+
+    // FORMAT RUPIAH INDONESIA
+    function formatRp(val) {
+      const num = Math.round(Number(val) || 0);
+      const sign = num < 0 ? '-' : '';
+      return sign + 'Rp' + Math.abs(num).toLocaleString('id-ID');
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = msg;
+      box.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => box.classList.remove('show'), 2800);
+    }
+
+    // NAVIGASI TAB
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      if (btnEl) btnEl.classList.add('active');
+      if (tabId === 'tab-1') {
+        requestAnimationFrame(drawNTBChart);
+      }
+    }
+
+    // MUAT PRESET
+    function loadPreset(key, silent = false) {
+      const p = PRESETS[key];
+      if (!p) return;
+      appState.presetKey = key;
+      appState.uniqueObjects = p.uniqueObjects;
+      appState.docStagesPerObject = p.docStagesPerObject;
+      appState.paguResume = p.paguResume;
+      appState.paguSp2d = p.paguSp2d;
+      appState.kontrak = p.kontrak;
+      appState.pekerjaan = p.pekerjaan;
+      appState.bruto = p.bruto;
+      appState.ppn = p.ppn;
+      appState.pph = p.pph;
+      appState.netto = p.netto;
+      appState.benchmark = p.benchmark;
+
+      if (key === 'custom') {
+        GATES_META.forEach(g => appState.gates[g.id] = 'PASS');
+      } else {
+        setEmpiricalGateStatesOnly();
+      }
+
+      // Sinkronkan input form
+      document.getElementById('in-pagu-resume').value = p.paguResume;
+      document.getElementById('in-pagu-sp2d').value = p.paguSp2d;
+      document.getElementById('in-kontrak').value = p.kontrak;
+      document.getElementById('in-pekerjaan').value = p.pekerjaan;
+      document.getElementById('in-bruto').value = p.bruto;
+      document.getElementById('in-ppn').value = p.ppn;
+      document.getElementById('in-pph').value = p.pph;
+      document.getElementById('in-netto').value = p.netto;
+      document.getElementById('in-benchmark').value = p.benchmark;
+
+      document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('active'));
+      const activeCard = document.getElementById('preset-btn-' + key);
+      if (activeCard) activeCard.classList.add('active');
+      document.getElementById('active-preset-badge').textContent = 'Preset Aktif: ' + p.label;
+
+      renderGatesUI();
+      recomputeAll('Memuat ' + p.label);
+      if (!silent) showToast('Data dimuat: ' + p.label);
+    }
+
+    function onInputChange() {
+      appState.paguResume = Number(document.getElementById('in-pagu-resume').value) || 0;
+      appState.paguSp2d = Number(document.getElementById('in-pagu-sp2d').value) || 0;
+      appState.kontrak = Number(document.getElementById('in-kontrak').value) || 0;
+      appState.pekerjaan = Number(document.getElementById('in-pekerjaan').value) || 0;
+      appState.bruto = Number(document.getElementById('in-bruto').value) || 0;
+      appState.ppn = Number(document.getElementById('in-ppn').value) || 0;
+      appState.pph = Number(document.getElementById('in-pph').value) || 0;
+      appState.netto = Number(document.getElementById('in-netto').value) || 0;
+      appState.benchmark = Number(document.getElementById('in-benchmark').value) || 0;
+
+      // Otomatis periksa G7 berdasarkan residual pajak
+      const taxResidual = appState.bruto - appState.ppn - appState.pph - appState.netto;
+      appState.gates.G7 = (taxResidual === 0) ? 'PASS' : 'FAIL';
+
+      // Otomatis periksa G1 berdasarkan keberadaan benchmark > 0
+      if (appState.benchmark > 0 && appState.gates.G1 === 'UNKNOWN') {
+        appState.gates.G1 = 'PASS';
+      } else if (appState.benchmark <= 0 && appState.gates.G1 === 'PASS') {
+        appState.gates.G1 = 'UNKNOWN';
+      }
+
+      renderGatesUI();
+      recomputeAll('Pembaruan parameter transaksi');
+    }
+
+    // GERBANG INTEGRITAS (CSIGM)
+    function setEmpiricalGateStatesOnly() {
+      appState.gates = {
+        G1: 'UNKNOWN',
+        G2: 'UNKNOWN',
+        G3: 'UNKNOWN',
+        G4: 'PASS',
+        G5: 'PASS',
+        G6: 'PASS',
+        G7: 'PASS',
+        G8: 'PASS',
+        G9: 'PASS'
+      };
+    }
+
+    function setEmpiricalNTBGates() {
+      setEmpiricalGateStatesOnly();
+      renderGatesUI();
+      recomputeAll('Reset gerbang ke status empiris NTB (G1–G3 UNKNOWN)');
+      showToast('Status gerbang dikembalikan ke kondisi empiris NTB');
+    }
+
+    function setAllGates(status) {
+      GATES_META.forEach(g => appState.gates[g.id] = status);
+      renderGatesUI();
+      recomputeAll('Seluruh 9 gerbang diatur ke ' + status);
+      showToast('Seluruh gerbang diatur menjadi ' + status);
+    }
+
+    function setGateState(gateId, status) {
+      appState.gates[gateId] = status;
+      renderGatesUI();
+      recomputeAll(`Perubahan gerbang ${gateId} -> ${status}`);
+    }
+
+    function renderGatesUI() {
+      const container = document.getElementById('gates-container');
+      container.innerHTML = GATES_META.map(g => {
+        const st = appState.gates[g.id];
+        return `
+          <div class="gate-item state-${st}">
+            <div>
+              <div class="gate-head">
+                <span class="gate-code">${g.id}</span>
+                <span class="badge badge-${st.toLowerCase()}">${st}</span>
+              </div>
+              <div class="gate-title">${g.title}</div>
+              <div class="gate-desc">${g.desc}</div>
+            </div>
+            <div class="tri-toggle">
+              <button class="tri-btn ${st === 'PASS' ? 'active-PASS' : ''}" onclick="setGateState('${g.id}', 'PASS')">PASS</button>
+              <button class="tri-btn ${st === 'UNKNOWN' ? 'active-UNKNOWN' : ''}" onclick="setGateState('${g.id}', 'UNKNOWN')">UNKNOWN</button>
+              <button class="tri-btn ${st === 'FAIL' ? 'active-FAIL' : ''}" onclick="setGateState('${g.id}', 'FAIL')">FAIL</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ENGINE PERHITUNGAN UTAMA CSIA-MDSRRM
+    function recomputeAll(eventDescription = 'Evaluasi model') {
+      const {
+        paguResume, paguSp2d, kontrak, pekerjaan,
+        bruto, ppn, pph, netto, benchmark,
+        uniqueObjects, docStagesPerObject, gates
+      } = appState;
+
+      // M1 & M2: Selisih Nominal
+      const nominalResume = paguResume - bruto;
+      const nominalSp2d = paguSp2d - bruto;
+
+      // M3: Transmisi Fiskal & Residual
+      const totalTax = ppn + pph;
+      const paymentResidual = bruto - totalTax - netto;
+
+      // Risiko Salah Klasifikasi Pajak (jika membandingkan Pagu Resume dengan Netto)
+      const taxMisclassificationRisk = paguResume - netto;
+
+      // M7: Duplikasi 3 Tahap (Kontrak + Nilai Pekerjaan + SP2D Bruto)
+      const gde = kontrak + pekerjaan + bruto; // Gross Dependency Exposure (3 referensi)
+      const ude = bruto; // Unique Dependency Exposure (1 objek unik)
+      const dme = gde - ude; // Duplicate Monetary Exposure
+      const drr = gde > 0 ? ((1 - (ude / gde)) * 100) : 0;
+
+      // M4: Kandidat Nilai Ekonomi (V)
+      // Jika benchmark > 0, V = max(0, benchmark - bruto). Jika benchmark == 0 (belum terukur), V = 0.
+      const V = benchmark > 0 ? Math.max(0, benchmark - bruto) : 0;
+
+      // M5 & M6: Non-Compensatory Gating & Klasifikasi R, U, Q
+      const gateValues = Object.values(gates);
+      const hasFail = gateValues.includes('FAIL');
+      const hasUnknown = gateValues.includes('UNKNOWN');
+
+      let R = 0, U = 0, Q = 0, decision = 'UNMEASURED';
+      if (hasFail) {
+        Q = V;
+        decision = 'QUARANTINED';
+      } else if (hasUnknown || benchmark <= 0) {
+        U = V;
+        decision = 'UNMEASURED';
+      } else if (V > 0) {
+        R = V;
+        decision = 'RECOGNIZED';
+      } else {
+        R = 0;
+        decision = 'ZERO_SAVING';
+      }
+
+      const conservationResidual = V - (R + U + Q);
+
+      // Update KPI Cards (Tab 1)
+      document.getElementById('kpi-bruto').textContent = formatRp(bruto);
+      document.getElementById('kpi-bruto-sub').textContent = `${uniqueObjects} transaksi unik terverifikasi`;
+      document.getElementById('kpi-tax').textContent = formatRp(totalTax);
+      document.getElementById('kpi-tax-sub').textContent = `PPN ${formatRp(ppn)} | PPh 22 ${formatRp(pph)}`;
+      document.getElementById('kpi-netto').textContent = formatRp(netto);
+      document.getElementById('kpi-residual-sub').innerHTML = `Residual Rekonsiliasi: <strong class="mono">${formatRp(paymentResidual)}</strong>`;
+      document.getElementById('kpi-recognized').textContent = formatRp(R);
+
+      const recBadge = document.getElementById('kpi-rec-status');
+      recBadge.textContent = decision;
+      recBadge.className = 'badge ' + (
+        decision === 'RECOGNIZED' ? 'badge-pass' :
+        decision === 'QUARANTINED' ? 'badge-fail' : 'badge-unknown'
+      );
+
+      document.getElementById('kpi-drr').textContent = drr.toFixed(2).replace('.', ',') + '%';
+      const totalDocs = uniqueObjects * docStagesPerObject;
+      document.getElementById('kpi-drr-sub').textContent = `Reduksi ${totalDocs} dokumen ke ${uniqueObjects} objek unik`;
+
+      // Update Tabel Rekonsiliasi (Tab 1)
+      const healthBadge = document.getElementById('recon-health-badge');
+      if (paymentResidual === 0) {
+        healthBadge.textContent = 'REKONSILIASI VALID (RESIDUAL Rp0)';
+        healthBadge.className = 'badge badge-pass';
+      } else {
+        healthBadge.textContent = `PERINGATAN RESIDUAL: ${formatRp(paymentResidual)}`;
+        healthBadge.className = 'badge badge-fail';
+      }
+
+      document.getElementById('reconciliation-tbody').innerHTML = `
+        <tr>
+          <td><strong>Selisih Nominal Awal (M1)</strong><br><small style="color:#64748B;">Pagu Resume dikurangi SP2D Bruto</small></td>
+          <td class="mono">Pagu_Res &minus; Bruto</td>
+          <td class="text-right mono"><strong>${formatRp(nominalResume)}</strong></td>
+          <td class="text-center"><span class="badge badge-info">NOMINAL (N)</span></td>
+        </tr>
+        <tr>
+          <td><strong>Selisih Acuan SP2D (M2)</strong><br><small style="color:#64748B;">Pagu SP2D dikurangi SP2D Bruto</small></td>
+          <td class="mono">Pagu_SP2D &minus; Bruto</td>
+          <td class="text-right mono">${formatRp(nominalSp2d)}</td>
+          <td class="text-center"><span class="badge badge-teal">ATRIBUSI</span></td>
+        </tr>
+        <tr>
+          <td><strong>Residual Transmisi Pembayaran (M3)</strong><br><small style="color:#64748B;">Wajib bernilai Rp0 agar konservasi fiskal terpenuhi</small></td>
+          <td class="mono">Bruto &minus; PPN &minus; PPh22 &minus; Netto</td>
+          <td class="text-right mono"><strong>${formatRp(paymentResidual)}</strong></td>
+          <td class="text-center"><span class="badge ${paymentResidual === 0 ? 'badge-pass' : 'badge-fail'}">${paymentResidual === 0 ? 'TERKONSERVASI' : 'SELISIH'}</span></td>
+        </tr>
+        <tr>
+          <td><strong>Deteksi Salah Klasifikasi Pajak</strong><br><small style="color:#64748B;">Distorsi semu jika Pagu dibandingkan dengan Netto</small></td>
+          <td class="mono">Pagu_Res &minus; Netto</td>
+          <td class="text-right mono" style="color:#D97706;"><strong>${formatRp(taxMisclassificationRisk)}</strong></td>
+          <td class="text-center"><span class="badge badge-unknown">DICEGAH M3</span></td>
+        </tr>
+        <tr>
+          <td><strong>Deteksi Duplikasi 3 Tahap (M7)</strong><br><small style="color:#64748B;">Eksposur berulang dari Kontrak + BAST + SP2D</small></td>
+          <td class="mono">GDE &minus; UDE</td>
+          <td class="text-right mono" style="color:#E11D48;"><strong>${formatRp(dme)}</strong></td>
+          <td class="text-center"><span class="badge badge-fail">DRR ${drr.toFixed(2).replace('.', ',')}%</span></td>
+        </tr>
+      `;
+
+      // Update Tab 2 Conservation Box
+      document.getElementById('eq-N').textContent = formatRp(nominalResume);
+      document.getElementById('eq-V').textContent = formatRp(V);
+      document.getElementById('eq-R').textContent = formatRp(R);
+      document.getElementById('eq-U').textContent = formatRp(U);
+      document.getElementById('eq-Q').textContent = formatRp(Q);
+      document.getElementById('eq-decision').textContent = decision;
+
+      const consBadge = document.getElementById('conservation-check-badge');
+      consBadge.textContent = `KONSERVASI TERPENUHI: RESIDUAL = ${formatRp(conservationResidual)}`;
+
+      // Update Tab 3 MDSRRM Metrics
+      document.getElementById('mdsrrm-gde').textContent = formatRp(gde);
+      document.getElementById('mdsrrm-ude').textContent = formatRp(ude);
+      document.getElementById('mdsrrm-dme').textContent = formatRp(dme);
+      document.getElementById('mdsrrm-drr').textContent = drr.toFixed(2).replace('.', ',') + '%';
+
+      // Hitung MVE & RSE
+      const deltaR = R - appState.prevR;
+      const deltaV = V - appState.prevV;
+      // MVE menangkap dampak perubahan nilai ekonomi V; RSE menangkap perpindahan status bukti saat V tetap
+      const mve = (decision === 'RECOGNIZED') ? deltaV : 0;
+      const rse = deltaR - mve;
+
+      document.getElementById('mdsrrm-delta-r').textContent = formatRp(deltaR);
+      document.getElementById('mdsrrm-mve').textContent = formatRp(mve);
+      document.getElementById('mdsrrm-rse').textContent = formatRp(rse);
+
+      // Catat ke CSIL Ledger
+      appendLedgerEntry(eventDescription, V, R, U, Q);
+      appState.prevR = R;
+      appState.prevV = V;
+
+      // Gambar ulang Grafik Batang Canvas
+      drawNTBChart();
+    }
+
+    // SIMULASI TIMELINE T0 - T5 (TAB 3)
+    function applyTimelineStep(step) {
+      appState.timelineStep = step;
+      document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+      const btn = document.getElementById('step-btn-' + step);
+      if (btn) btn.classList.add('active');
+
+      // Gunakan baseline NTB Rp269.550.000 dengan harga pembanding pasar simulasi Rp285.000.000 (V = Rp15.450.000)
+      const baseBruto = 269550000;
+      const marketRef = 285000000;
+
+      if (step === 'T0') {
+        loadPreset('combined', true);
+        document.getElementById('timeline-active-label').textContent = 'Tahap Aktif: T0 — Baseline Empiris NTB (UNMEASURED)';
+        showToast('T0: Kondisi empiris awal NTB (R = Rp0, Status UNMEASURED)');
+        return;
+      }
+
+      // Untuk T1-T5, muat data gabungan NTB dengan simulasi benchmark tervalidasi
+      appState.paguResume = 269590500;
+      appState.paguSp2d = 269550000;
+      appState.kontrak = baseBruto;
+      appState.pekerjaan = baseBruto;
+      appState.bruto = baseBruto;
+      appState.ppn = 26712162;
+      appState.pph = 3642568;
+      appState.netto = 239195270;
+
+      let desc = '';
+      if (step === 'T1') {
+        appState.benchmark = marketRef; // V = 15.450.000
+        GATES_META.forEach(g => appState.gates[g.id] = 'PASS');
+        desc = 'T1: Validasi acuan pasar Rp285.000.000 & seluruh 9 gerbang PASS (V = R = Rp15.450.000)';
+      } else if (step === 'T2') {
+        appState.benchmark = marketRef - 3450000; // Erosi biaya Rp3.450.000 -> V = 12.000.000
+        GATES_META.forEach(g => appState.gates[g.id] = 'PASS');
+        desc = 'T2: Erosi biaya pasca-kontrak Rp3.450.000 (MVE = -Rp3.450.000, V = R = Rp12.000.000)';
+      } else if (step === 'T3') {
+        appState.benchmark = marketRef - 3450000; // V tetap Rp12.000.000 (ΔV = 0)
+        GATES_META.forEach(g => appState.gates[g.id] = 'PASS');
+        appState.gates.G2 = 'UNKNOWN'; // Sengketa ekuivalensi mutu
+        desc = 'T3: Bukti mutu G2 diperselisihkan -> R berpindah ke U (ΔV = 0, RSE = -Rp12.000.000)';
+      } else if (step === 'T4') {
+        appState.benchmark = marketRef - 3450000; // V tetap Rp12.000.000 (ΔV = 0)
+        GATES_META.forEach(g => appState.gates[g.id] = 'PASS');
+        appState.gates.G2 = 'FAIL'; // Bukti gagal
+        desc = 'T4: Bukti mutu G2 gagal -> Saldo pindah ke Karantina Q (ΔV = 0, Q = Rp12.000.000)';
+      } else if (step === 'T5') {
+        appState.benchmark = marketRef - 3450000; // V tetap Rp12.000.000 (ΔV = 0)
+        GATES_META.forEach(g => appState.gates[g.id] = 'PASS');
+        desc = 'T5: Pemulihan bukti G2 PASS -> Saldo Q pulih kembali ke R tanpa menciptakan nilai baru (ΔV = 0)';
+      }
+
+      document.getElementById('in-benchmark').value = appState.benchmark;
+      document.getElementById('timeline-active-label').textContent = 'Tahap Aktif: ' + desc.split(':')[0];
+      renderGatesUI();
+      recomputeAll(desc);
+      showToast(desc.split(':')[0] + ' diterapkan');
+    }
+
+    // BUKU BESAR CSIL
+    function appendLedgerEntry(desc, V, R, U, Q) {
+      const now = new Date();
+      const timeStr = now.toTimeString().slice(0, 8);
+      appState.ledger.unshift({ time: timeStr, desc, V, R, U, Q });
+      if (appState.ledger.length > 25) appState.ledger.pop();
+
+      const tbody = document.getElementById('csil-tbody');
+      tbody.innerHTML = appState.ledger.map(row => `
+        <tr>
+          <td class="mono" style="white-space:nowrap; font-size:0.76rem;">${row.time}</td>
+          <td style="font-size:0.79rem;">${row.desc}</td>
+          <td class="text-right mono">${formatRp(row.V)}</td>
+          <td class="text-right mono" style="color:#059669; font-weight:700;">${formatRp(row.R)}</td>
+          <td class="text-right mono" style="color:#D97706;">${formatRp(row.U)}</td>
+          <td class="text-right mono" style="color:#E11D48;">${formatRp(row.Q)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function clearLedger() {
+      appState.ledger = [];
+      document.getElementById('csil-tbody').innerHTML = '';
+      showToast('Log buku besar CSIL dibersihkan');
+    }
+
+    // VISUALISASI GRAFIK BATANG RESPONSIF (CANVAS MURNI OFFLINE)
+    function drawNTBChart() {
+      const canvas = document.getElementById('ntbChart');
+      if (!canvas) return;
+      const parent = canvas.parentElement;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = parent.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width;
+      const H = rect.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const items = [
+        { label: 'Pagu Resume', val: appState.paguResume, color: '#0F172A' },
+        { label: 'SP2D Bruto', val: appState.bruto, color: '#134E4A' },
+        { label: 'Netto Tercatat', val: appState.netto, color: '#059669' },
+        { label: 'Pajak (PPN+PPh)', val: appState.ppn + appState.pph, color: '#D97706' },
+        { label: 'GDE (3 Tahap)', val: appState.kontrak + appState.pekerjaan + appState.bruto, color: '#E11D48' }
+      ];
+
+      const maxVal = Math.max(...items.map(i => i.val), 1);
+      const padLeft = 24;
+      const padRight = 20;
+      const padTop = 34;
+      const padBottom = 46;
+      const plotW = W - padLeft - padRight;
+      const plotH = H - padTop - padBottom;
+
+      // Grid horizontal
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g++) {
+        const y = padTop + (plotH * g / 4);
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(W - padRight, y);
+        ctx.stroke();
+      }
+
+      const barSlot = plotW / items.length;
+      const barW = Math.min(54, barSlot * 0.56);
+
+      items.forEach((item, idx) => {
+        const x = padLeft + idx * barSlot + (barSlot - barW) / 2;
+        const barH = (item.val / maxVal) * plotH;
+        const y = padTop + plotH - barH;
+
+        // Bar rounded top
+        ctx.fillStyle = item.color;
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(x, y, barW, barH, [6, 6, 0, 0]) : ctx.rect(x, y, barW, barH);
+        ctx.fill();
+
+        // Value label (in Juta Rp)
+        const juta = (item.val / 1000000).toFixed(1).replace('.', ',') + ' Jt';
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '700 10.5px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(juta, x + barW / 2, y - 6);
+
+        // X-axis label
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 10px Inter, sans-serif';
+        ctx.fillText(item.label, x + barW / 2, padTop + plotH + 18);
+      });
+    }
+
+    // EKSPOR LAPORAN CSV & JSON
+    function downloadBlob(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCSV() {
+      const totalTax = appState.ppn + appState.pph;
+      const residual = appState.bruto - totalTax - appState.netto;
+      const gde = appState.kontrak + appState.pekerjaan + appState.bruto;
+      const dme = gde - appState.bruto;
+      const rows = [
+        ['Parameter CSIA-MDSRRM (Provinsi NTB)', 'Nilai (Rp)'],
+        ['Preset Aktif', `"${PRESETS[appState.presetKey].label}"`],
+        ['Pagu Resume', appState.paguResume],
+        ['Pagu SP2D', appState.paguSp2d],
+        ['Nilai Kontrak', appState.kontrak],
+        ['Nilai Pekerjaan (BAST)', appState.pekerjaan],
+        ['Realisasi SP2D Bruto Unik', appState.bruto],
+        ['Potongan PPN', appState.ppn],
+        ['Potongan PPh Pasal 22', appState.pph],
+        ['Total Potongan Pajak', totalTax],
+        ['Netto Tercatat', appState.netto],
+        ['Residual Rekonsiliasi Pembayaran', residual],
+        ['Selisih Nominal Awal (Pagu Resume - Bruto)', appState.paguResume - appState.bruto],
+        ['Risiko Salah Klasifikasi Pajak (Pagu - Netto)', appState.paguResume - appState.netto],
+        ['Gross Dependency Exposure (GDE 3 Tahap)', gde],
+        ['Duplicate Monetary Exposure (DME)', dme]
+      ];
+      const csv = rows.map(r => r.join(',')).join('\n');
+      downloadBlob(csv, 'Laporan_Rekonsiliasi_CSIA_NTB.csv', 'text/csv;charset=utf-8;');
+      showToast('File CSV berhasil diunduh');
+    }
+
+    function exportJSON() {
+      const payload = {
+        system: 'CSIA-MDSRRM Audit Dashboard (Provinsi NTB)',
+        exportedAt: new Date().toISOString(),
+        parameters: appState,
+        qaVerificationSummary: {
+          totalChecks: 20316,
+          passRate: '100%',
+          nodeEvaluationReduction: '64.0%'
+        }
+      };
+      downloadBlob(JSON.stringify(payload, null, 2), 'Audit_State_CSIA_NTB.json', 'application/json');
+      showToast('File JSON berhasil diunduh');
+    }
+
+    function resetAllSimulations() {
+      appState.prevR = 0;
+      appState.prevV = 0;
+      appState.ledger = [];
+      loadPreset('combined', true);
+      showToast('Seluruh simulasi dikembalikan ke data empiris awal Provinsi NTB');
+    }
+
+    // INISIALISASI SAAT HALAMAN DIMUAT
+    window.addEventListener('resize', drawNTBChart);
+    window.addEventListener('DOMContentLoaded', () => {
+      loadPreset('combined', true);
+    });
+  </script>
+</body>
+</html>
